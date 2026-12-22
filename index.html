@@ -1294,6 +1294,30 @@
       .pill-btn.print-top span { display: none; }
     }
 
+    /* شريط حقوق المصمم الثابت أعلى ترقيم الصفحات */
+    .designer-banner {
+      width: 100%;
+      max-width: 820px;
+      padding: 12px 18px;
+      text-align: center;
+      border-radius: 14px;
+      background: rgba(11, 24, 21, 0.88);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+    .designer-banner strong { color: #fbf5e6; }
+    .designer-banner a {
+      color: var(--accent-2);
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      margin-right: 4px;
+    }
+    .designer-banner a:hover { text-decoration: underline; }
+
     /* تذييل حقوق المصمم في نهاية الصفحة */
     .site-footer {
       width: 100%;
@@ -1396,7 +1420,7 @@
         width: 210mm !important;
       }
       .topbar, .sidebar, .drawer-backdrop, .pager-bar, .sheet-head,
-      .mobile-nav, .modal-ov, .audio-welcome-ov, .toast, .card-edit-hint, .site-footer, .no-print {
+      .mobile-nav, .modal-ov, .audio-welcome-ov, .toast, .card-edit-hint, .designer-banner, .site-footer, .no-print {
         display: none !important;
       }
       .workspace, .stage-wrap, .stage, .sheets-pair {
@@ -1450,7 +1474,6 @@
       <div class="brand-icon" aria-hidden="true">ع</div>
       <div class="brand-text">
         <div class="brand-title">مصمم كروت ولادة الإمام علي (ع) — ١٣ رجب</div>
-        <div class="brand-sub">تم تصميم الموقع بواسطة سجاد حسين · <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a></div>
       </div>
     </div>
 
@@ -1938,6 +1961,11 @@
 
     <!-- منطقة معاينة الأوراق -->
     <section class="stage-wrap">
+      <div class="designer-banner no-print">
+        تم تصميم الموقع بواسطة <strong>سجاد حسين</strong> ·
+        <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a>
+      </div>
+
       <div class="pager-bar no-print">
         <div style="display:flex;align-items:center;gap:6px;">
           <button class="mini-btn" onclick="goPage(-1)">◀ السابقة</button>
@@ -3991,11 +4019,7 @@
       saveState(); renderIgMiniPreview(); renderStage();
     };
 
-    function syncBrandCredit() {
-      const sub = document.querySelector(".brand-sub");
-      if (!sub) return;
-      sub.innerHTML = 'تم تصميم الموقع بواسطة سجاد حسين · <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a>';
-    }
+    function syncBrandCredit() {}
 
     window.setTypoTarget = (k) => { state.activeTypoTarget = k; syncTypoPanel(); saveState(); };
     window.updateTypo = (prop, val) => {
@@ -4754,9 +4778,10 @@
     };
 
     /* =====================================================================
-       12. محرك الصوت المضمن (مع نافذة الترحيب لقبول التشغيل)
+       12. محرك الصوت المضمن (مع حفظ الاختيار في جلسة المتصفح sessionStorage)
        ===================================================================== */
     (function initAudioEngine() {
+      const AUDIO_PREF_KEY = "ahlulbayt_audio_choice_session";
       const audio = document.getElementById("bgAudio");
       const btnToggle = document.getElementById("btnAudioToggle");
       const iconSlot = document.getElementById("audioIconSlot");
@@ -4772,7 +4797,37 @@
         if (statusText) statusText.textContent = playing ? "يعمل" : "متوقف";
       }
 
+      function saveChoice(val) {
+        try { sessionStorage.setItem(AUDIO_PREF_KEY, val); } catch (e) {}
+      }
+
+      function getChoice() {
+        try { return sessionStorage.getItem(AUDIO_PREF_KEY); } catch (e) { return null; }
+      }
+
+      function tryAutoPlayFromSaved() {
+        audio.muted = false;
+        audio.play().then(() => {
+          setUI(true);
+        }).catch(() => {
+          setUI(false);
+          const unlock = () => {
+            if (getChoice() === "on") {
+              audio.muted = false;
+              audio.play().then(() => setUI(true)).catch(() => {});
+            }
+            ["click", "touchstart", "keydown"].forEach(ev =>
+              document.removeEventListener(ev, unlock)
+            );
+          };
+          ["click", "touchstart", "keydown"].forEach(ev =>
+            document.addEventListener(ev, unlock, { once: true, passive: true })
+          );
+        });
+      }
+
       window.acceptWelcomeAudio = function() {
+        saveChoice("on");
         audio.muted = false;
         audio.play().then(() => {
           setUI(true);
@@ -4783,6 +4838,7 @@
       };
 
       window.declineWelcomeAudio = function() {
+        saveChoice("off");
         audio.pause();
         setUI(false);
         if (welcomeModal) welcomeModal.classList.add("hidden");
@@ -4790,9 +4846,11 @@
 
       window.toggleFixedAudio = function() {
         if (audio.paused) {
+          saveChoice("on");
           audio.muted = false;
           audio.play().then(() => setUI(true)).catch(() => setUI(false));
         } else {
+          saveChoice("off");
           audio.pause();
           setUI(false);
         }
@@ -4800,7 +4858,17 @@
 
       audio.addEventListener("play", () => setUI(true));
       audio.addEventListener("pause", () => setUI(false));
-      setUI(false);
+
+      const savedChoice = getChoice();
+      if (savedChoice === "on") {
+        if (welcomeModal) welcomeModal.classList.add("hidden");
+        tryAutoPlayFromSaved();
+      } else if (savedChoice === "off") {
+        if (welcomeModal) welcomeModal.classList.add("hidden");
+        setUI(false);
+      } else {
+        setUI(false);
+      }
     })();
 
     /* =====================================================================
