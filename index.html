@@ -1251,7 +1251,7 @@
        ===================================================================== */
     @media (max-width: 980px) {
       .topbar-center { display: none; }
-      .brand-sub { display: none; }
+      .brand-sub { font-size: 9.5px; }
       .hide-mob { display: none !important; }
       .audio-status-txt { display: none; }
       .sidebar {
@@ -1317,6 +1317,65 @@
     }
     .site-footer a:hover { text-decoration: underline; }
 
+    /* نافذة الترحيب وتشغيل الصوت عند دخول الموقع */
+    .audio-welcome-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(3, 10, 8, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .audio-welcome-ov.hidden { display: none; }
+    .audio-welcome-box {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #132924 0%, #0b1916 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.68);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .audio-welcome-ico {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #1d5945 0%, #0b261e 100%);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      color: var(--accent-2);
+    }
+    .audio-welcome-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+    .audio-welcome-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .audio-welcome-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
     /* =====================================================================
        8. قواعد الطباعة الحقيقية على ورق A4 كامل الحواف
        ===================================================================== */
@@ -1337,7 +1396,7 @@
         width: 210mm !important;
       }
       .topbar, .sidebar, .drawer-backdrop, .pager-bar, .sheet-head,
-      .mobile-nav, .modal-ov, .toast, .card-edit-hint, .site-footer, .no-print {
+      .mobile-nav, .modal-ov, .audio-welcome-ov, .toast, .card-edit-hint, .site-footer, .no-print {
         display: none !important;
       }
       .workspace, .stage-wrap, .stage, .sheets-pair {
@@ -1391,7 +1450,7 @@
       <div class="brand-icon" aria-hidden="true">ع</div>
       <div class="brand-text">
         <div class="brand-title">مصمم كروت ولادة الإمام علي (ع) — ١٣ رجب</div>
-        <div class="brand-sub">تم التصميم بواسطة سجاد حسين · <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a></div>
+        <div class="brand-sub">تم تصميم الموقع بواسطة سجاد حسين · <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a></div>
       </div>
     </div>
 
@@ -1418,7 +1477,6 @@
         </button>
       </div>
 
-      <button class="pill-btn hide-mob" onclick="openAboutModal()" title="حول المصمم وطريقة النشر">ℹ حول</button>
       <button class="pill-btn gold print-top" onclick="printCards()" title="طباعة أو حفظ PDF بدقة A4">🖨 <span>طباعة / PDF</span></button>
     </div>
   </header>
@@ -1817,14 +1875,7 @@
             </div>
           </div>
 
-          <div class="sec">
-            <div class="sec-title"><span>© حقوق المصمم</span></div>
-            <div class="field">
-              <label class="field-row" for="inpCreditName">اسم المصمم (يظهر بالواجهة)</label>
-              <input id="inpCreditName" type="text" oninput="updateIg('credit', this.value)" />
-            </div>
-            <p class="sec-note">تظهر حقوق التصميم في الشريط العلوي ونافذة «حول» وتُخفى تلقائياً عند الطباعة على الورق.</p>
-          </div>
+
         </section>
 
         <!-- 6. تبويب التصدير والطباعة والمشروع -->
@@ -1898,10 +1949,7 @@
 
       <div id="stage" class="stage"></div>
 
-      <footer class="site-footer no-print">
-        تم تصميم الموقع بواسطة <strong>سجاد حسين</strong> ·
-        <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a>
-      </footer>
+
     </section>
   </main>
 
@@ -2029,24 +2077,17 @@
       </div>
     </div>
   </div>
+  </div>
 
-  <!-- نافذة حول المصمم -->
-  <div id="aboutModal" class="modal-ov" onclick="if(event.target===this) closeAboutModal()">
-    <div class="modal-box narrow">
-      <div class="modal-head">
-        <h3>✨ حول المصمم</h3>
-        <button class="mini-btn" onclick="closeAboutModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="sec">
-          <div class="sec-title"><span>مصمم كروت ولادة أمير المؤمنين الإمام علي (ع)</span></div>
-          <p class="sec-note">أداة مجانية لإعداد وتنسيق وطباعة توزيعات ذكرى ١٣ رجب على ورق A4 (9 بطاقات بكل صفحة) بنصوص عربية موثّقة ومشكّلة بدقة عالية بدون أخطاء الذكاء الاصطناعي.</p>
-          <p style="margin:6px 0 0;font-size:13px;font-weight:700;color:#fff8e6;">
-            تم التصميم بواسطة سجاد حسين —
-            <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);direction:ltr;unicode-bidi:isolate;display:inline-block;">@s1jd_h</a>
-          </p>
-        </div>
-
+  <!-- نافذة ترحيب لقبول تشغيل الصوت عند الدخول -->
+  <div id="audioWelcomeModal" class="audio-welcome-ov no-print" role="dialog" aria-modal="true" aria-label="تشغيل الصوت">
+    <div class="audio-welcome-box">
+      <div class="audio-welcome-ico" aria-hidden="true">🔊</div>
+      <h3 class="audio-welcome-title">أهلاً بك في مصمم الكروت</h3>
+      <p class="audio-welcome-desc">هل ترغب بتشغيل الصوت المرافق للموقع أثناء تصفح وتصميم البطاقات؟</p>
+      <div class="audio-welcome-actions">
+        <button class="btn-block primary" onclick="acceptWelcomeAudio()">✓ نعم، شغّل الصوت الآن</button>
+        <button class="btn-block" onclick="declineWelcomeAudio()">الدخول بدون صوت</button>
       </div>
     </div>
   </div>
@@ -3860,7 +3901,7 @@
       document.getElementById("igOpVal").textContent = state.ig.opacity + "%";
       document.getElementById("rngIgSize").value = state.ig.size;
       document.getElementById("igSizeVal").textContent = state.ig.size + "pt";
-      document.getElementById("inpCreditName").value = state.ig.credit;
+      
 
       syncTypoPanel();
       renderFramesGrid();
@@ -3953,10 +3994,7 @@
     function syncBrandCredit() {
       const sub = document.querySelector(".brand-sub");
       if (!sub) return;
-      const credit = esc(state.ig.credit || "سجاد حسين");
-      const handle = esc(state.ig.handle || "@s1jd_h");
-      const url = esc(state.ig.url || "https://www.instagram.com/s1jd_h/");
-      sub.innerHTML = `تم التصميم بواسطة ${credit} · <a href="${url}" target="_blank" rel="noopener noreferrer">${handle}</a>`;
+      sub.innerHTML = 'تم تصميم الموقع بواسطة سجاد حسين · <a href="https://www.instagram.com/s1jd_h/" target="_blank" rel="noopener noreferrer">@s1jd_h</a>';
     }
 
     window.setTypoTarget = (k) => { state.activeTypoTarget = k; syncTypoPanel(); saveState(); };
@@ -4181,8 +4219,6 @@
     };
     window.closeFlipModal = () => document.getElementById("flipModal").classList.remove("open");
     window.toggleFlipCard = () => document.getElementById("flipCardEl").classList.toggle("flipped");
-    window.openAboutModal = () => document.getElementById("aboutModal").classList.add("open");
-    window.closeAboutModal = () => document.getElementById("aboutModal").classList.remove("open");
 
     /* =====================================================================
        11. الطباعة على A4 وتصدير الصور عالية الدقة عبر Canvas 2D
@@ -4718,13 +4754,14 @@
     };
 
     /* =====================================================================
-       12. محرك الصوت المضمن (تشغيل مباشر تلقائي بدون كتم)
+       12. محرك الصوت المضمن (مع نافذة الترحيب لقبول التشغيل)
        ===================================================================== */
     (function initAudioEngine() {
       const audio = document.getElementById("bgAudio");
       const btnToggle = document.getElementById("btnAudioToggle");
       const iconSlot = document.getElementById("audioIconSlot");
       const statusText = document.getElementById("audioStatusText");
+      const welcomeModal = document.getElementById("audioWelcomeModal");
 
       audio.volume = 0.65;
       audio.muted = false;
@@ -4735,27 +4772,21 @@
         if (statusText) statusText.textContent = playing ? "يعمل" : "متوقف";
       }
 
-      function tryAutoPlay() {
+      window.acceptWelcomeAudio = function() {
         audio.muted = false;
-        const p = audio.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            setUI(true);
-          }).catch(() => {
-            setUI(false);
-            const unlock = () => {
-              audio.muted = false;
-              audio.play().then(() => setUI(true)).catch(() => {});
-              ["click", "touchstart", "keydown"].forEach(ev =>
-                document.removeEventListener(ev, unlock)
-              );
-            };
-            ["click", "touchstart", "keydown"].forEach(ev =>
-              document.addEventListener(ev, unlock, { once: true, passive: true })
-            );
-          });
-        }
-      }
+        audio.play().then(() => {
+          setUI(true);
+        }).catch(() => {
+          setUI(false);
+        });
+        if (welcomeModal) welcomeModal.classList.add("hidden");
+      };
+
+      window.declineWelcomeAudio = function() {
+        audio.pause();
+        setUI(false);
+        if (welcomeModal) welcomeModal.classList.add("hidden");
+      };
 
       window.toggleFixedAudio = function() {
         if (audio.paused) {
@@ -4769,9 +4800,7 @@
 
       audio.addEventListener("play", () => setUI(true));
       audio.addEventListener("pause", () => setUI(false));
-
-      window.addEventListener("DOMContentLoaded", tryAutoPlay);
-      window.addEventListener("load", tryAutoPlay);
+      setUI(false);
     })();
 
     /* =====================================================================
@@ -4801,7 +4830,6 @@
         if (e.key !== "Escape") return;
         if (document.getElementById("editorModal")?.classList.contains("open")) closeEditorModal();
         else if (document.getElementById("flipModal")?.classList.contains("open")) closeFlipModal();
-        else if (document.getElementById("aboutModal")?.classList.contains("open")) closeAboutModal();
         else closeMobileDrawer();
       });
     }
