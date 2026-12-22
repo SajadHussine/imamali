@@ -1838,9 +1838,9 @@
             <select id="selSayingCat" onchange="renderSayingsList()">
               <option value="all">جميع التصنيفات</option>
             </select>
-            <button class="btn-block emerald" onclick="openAddSayingForm()">+ إضافة حكمة جديدة</button>
+            <button class="btn-block emerald" onclick="openAddSayingForm()">+ إضافة حكمة أو مجموعة حِكَم</button>
             <div id="addSayingBox" style="display:none;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--border);">
-              <textarea id="inpNewSaying" placeholder="اكتب الحكمة الجديدة هنا..."></textarea>
+              <textarea id="inpNewSaying" rows="5" placeholder="اكتب حكمة واحدة أو عدة حِكَم (كل حكمة في سطر منفصل)..."></textarea>
               <input id="inpNewSayingSrc" type="text" placeholder="المصدر (مثال: نهج البلاغة)" />
               <div class="grid-2">
                 <button class="btn-block primary" onclick="saveNewSaying()">حفظ وإضافة</button>
@@ -3270,15 +3270,7 @@
       const clickAttr = opts.noClick ? "" : `onclick="openEditorModal('${item.id}', ${cardIdx}, ${pageIdx}, ${slotIdx})"`;
       const hintHtml = opts.noClick ? "" : `<span class="card-edit-hint">✎ تعديل</span>`;
 
-      const headerBlock = showOrn
-        ? `<div class="card-header-area">
-            <div class="card-header-orn">
-              ${svgSideScroll(pal.accent, false)}
-              <span class="card-header-txt" style="${typoToCss(state.typo.header, pal.accent)}">${esc(headerText)}</span>
-              ${svgSideScroll(pal.accent, true)}
-            </div>
-          </div>`
-        : `<div class="card-header-area"><div class="card-header-txt" style="${typoToCss(state.typo.header, pal.accent)}">${esc(headerText)}</div></div>`;
+      const headerBlock = `<div class="card-header-area"><div class="card-header-txt" style="${typoToCss(state.typo.header, pal.accent)}">${esc(headerText)}</div></div>`;
 
       const dividerBlock = showOrn
         ? `<div class="card-divider-orn">${svgDividerMarkup(pal.accent)}</div>`
@@ -3863,10 +3855,15 @@
     window.openAddSayingForm = () => document.getElementById("addSayingBox").style.display = "flex";
     window.closeAddSayingForm = () => document.getElementById("addSayingBox").style.display = "none";
     window.saveNewSaying = function() {
-      const txt = (document.getElementById("inpNewSaying").value || "").trim();
+      const raw = (document.getElementById("inpNewSaying").value || "").trim();
       const src = (document.getElementById("inpNewSayingSrc").value || "").trim() || "مختارة";
-      if (!txt) { toast("اكتب نص الحكمة أولاً"); return; }
-      state.library.unshift({ id: "u_" + Date.now(), text: txt, source: src, cat: "مضافة يدوياً", selected: true });
+      if (!raw) { toast("اكتب حكمة واحدة على الأقل"); return; }
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { toast("اكتب حكمة واحدة على الأقل"); return; }
+      const now = Date.now();
+      lines.slice().reverse().forEach((line, idx) => {
+        state.library.unshift({ id: "u_" + now + "_" + idx, text: line, source: src, cat: "مضافة يدوياً", selected: true });
+      });
       document.getElementById("inpNewSaying").value = "";
       document.getElementById("inpNewSayingSrc").value = "";
       closeAddSayingForm();
@@ -3874,7 +3871,7 @@
       saveState();
       renderSayingsList();
       renderStage();
-      toast("تمت إضافة الحكمة وإدراجها في البطاقات ✓");
+      toast(lines.length === 1 ? "تمت إضافة الحكمة وإدراجها في البطاقات ✓" : `تمت إضافة ${lines.length} حِكَم وإدراجها في البطاقات ✓`);
     };
 
     /* مزامنة المدخلات العامة */
@@ -4811,18 +4808,19 @@
           setUI(true);
         }).catch(() => {
           setUI(false);
+          const evs = ["click", "touchstart", "pointerdown", "keydown", "mousemove", "scroll"];
           const unlock = () => {
-            if (getChoice() === "on") {
-              audio.muted = false;
-              audio.play().then(() => setUI(true)).catch(() => {});
+            if (getChoice() !== "on") {
+              evs.forEach(ev => document.removeEventListener(ev, unlock));
+              return;
             }
-            ["click", "touchstart", "keydown"].forEach(ev =>
-              document.removeEventListener(ev, unlock)
-            );
+            audio.muted = false;
+            audio.play().then(() => {
+              setUI(true);
+              evs.forEach(ev => document.removeEventListener(ev, unlock));
+            }).catch(() => {});
           };
-          ["click", "touchstart", "keydown"].forEach(ev =>
-            document.addEventListener(ev, unlock, { once: true, passive: true })
-          );
+          evs.forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
         });
       }
 
